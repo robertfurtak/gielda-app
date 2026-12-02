@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rozciąganie</title>
+<meta name="description" content="Rozciąganie z animacjami: barki, ręce, kręgosłup, dwugłowy, czworogłowy, biodra, łydki.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0f7d72">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rozciąganie">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<script>
+window.addEventListener("error",function(e){try{var d=document.getElementById("jsErr");if(!d){d=document.createElement("div");d.id="jsErr";d.style.cssText="position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#b00020;color:#fff;padding:10px 12px;border-radius:10px;font:13px system-ui";document.body&&document.body.appendChild(d);}d.textContent="Błąd aplikacji: "+(e.message||"")+" ("+(e.lineno||"")+")";}catch(_){}});
+</script>
+<style>
+:root{
+  --bg:#eaf4f2; --surface:#ffffff; --surface-2:#f3f9f8; --ink:#13201f; --muted:#5a6b69; --line:#d5e6e3;
+  --hdr:#0f7d72; --hdr-ink:#ffffff; --accent:#0f7d72; --accent-ink:#fff;
+  --fig:#1d2b33; --fig2:#8a9ba3; --hl:#ff3b2f; --prop:#c9d6d4; --prop2:#e3ecea; --floor:#9fb3b0;
+  --shadow:0 1px 2px rgba(10,30,28,.06),0 6px 20px rgba(10,30,28,.07);
+  --font-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1615; --surface:#14211f; --surface-2:#1a2a28; --ink:#e6f1ef; --muted:#9db2af; --line:#263936;
+  --hdr:#0d6b62; --accent:#33c2b2; --accent-ink:#062421;
+  --fig:#e8f0ef; --fig2:#6d8380; --hl:#ff5a4a; --prop:#2c403d; --prop2:#203230; --floor:#45605c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1615; --surface:#14211f; --surface-2:#1a2a28; --ink:#e6f1ef; --muted:#9db2af; --line:#263936;
+  --hdr:#0d6b62; --accent:#33c2b2; --accent-ink:#062421;
+  --fig:#e8f0ef; --fig2:#6d8380; --hl:#ff5a4a; --prop:#2c403d; --prop2:#203230; --floor:#45605c; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45;
+  padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.num{font-variant-numeric:tabular-nums}
+
+header.top{background:var(--hdr);color:var(--hdr-ink);border-radius:20px;padding:16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px}
+header.top .t{flex:1;min-width:0}
+.brand{font-family:var(--font-display);font-weight:800;font-size:14px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+h1{font-family:var(--font-display);font-weight:700;font-size:32px;line-height:1.02;margin:2px 0 0;text-wrap:balance}
+.back{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center}
+.back svg{width:22px;height:22px}
+.sub{margin:4px 0 0;font-size:14px;opacity:.9}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.quick{display:flex;align-items:center;gap:12px;padding:14px 16px;text-align:left;width:100%;border:1px solid var(--line)}
+.quick .ic{width:46px;height:46px;border-radius:14px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.quick .ic svg{width:22px;height:22px}
+.quick b{display:block;font-size:16px;color:var(--ink)}
+.quick span{color:var(--muted);font-size:13px}
+
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat{padding:10px 10px 12px;text-align:left;display:flex;flex-direction:column;gap:4px;min-width:0}
+.cat svg{width:100%;height:auto;display:block;background:var(--surface-2);border-radius:12px}
+.cat b{font-size:16px;line-height:1.2;margin-top:4px}
+.cat span{font-size:13px;color:var(--muted)}
+
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;gap:12px;align-items:center;padding:8px 12px 8px 8px;text-align:left;width:100%}
+.item svg{width:108px;flex:none;height:auto;background:var(--surface-2);border-radius:12px}
+.item .tx{min-width:0;flex:1}
+.item b{display:block;font-size:16px;line-height:1.25}
+.item span{display:block;font-size:13px;color:var(--muted)}
+.done{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;color:var(--accent)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 18px;border-radius:14px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:16px;width:100%}
+.btn.sec{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+.btn svg{width:20px;height:20px}
+
+.stage{position:relative;overflow:hidden;padding:0}
+.stage svg{display:block;width:100%;height:auto}
+.side{position:absolute;left:12px;top:12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.phase{position:absolute;right:12px;top:12px;background:var(--hl);color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
+.chip.hl{border-color:transparent;background:color-mix(in srgb,var(--hl) 14%,var(--surface));color:var(--ink)}
+.chip.hl::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--hl);margin-right:6px}
+
+.timer{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.trow{display:flex;align-items:center;gap:12px}
+.big{font-family:var(--font-display);font-weight:800;font-size:56px;line-height:1;flex:1}
+.tlabel{font-size:13px;color:var(--muted)}
+.bar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s linear}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-size:22px;font-weight:700}
+.step .v{min-width:56px;text-align:center;font-weight:700}
+.rowbtns{display:flex;gap:10px}
+.howto{padding:14px 16px}
+.howto h2{font-family:var(--font-display);font-size:22px;margin:0 0 8px}
+.howto ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.tip{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:14px}
+.tip b{color:var(--hl)}
+.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:6px}
+.foot p{margin:2px 0}
+.sessbar{display:flex;align-items:center;gap:10px}
+.sessbar .btn{width:auto;flex:1}
+.sessbar .n{font-weight:700;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+"use strict";
+/* ================= Ludzik: kinematyka i rysowanie =================
+   Kąty bezwzględne w stopniach: 0 = w górę, 90 = do przodu (w prawo), 180 = w dół, -90 = do tyłu.
+   Widok "side" – z boku (twarz w prawo), "front" – z przodu. */
+const L={torso:52,neck:7,head:10,ua:28,fa:27,hand:8,th:34,sh:32,ft:11};
+const G=186, W=240, H=196, R=Math.PI/180;
+const dir=a=>[Math.sin(a*R),-Math.cos(a*R)];
+const ang=(dx,dy)=>Math.atan2(dx,-dy)/R;
+const add=(p,a,l)=>{const d=dir(a);return[p[0]+d[0]*l,p[1]+d[1]*l]};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const lerpA=(a,b,t)=>{let d=((b-a)%360+540)%360-180;return a+d*t};
+function ik(o,p,l1,l2,bend){
+  let dx=p[0]-o[0],dy=p[1]-o[1],d=Math.hypot(dx,dy);
+  d=Math.max(Math.abs(l1-l2)+1,Math.min(l1+l2-.01,d));
+  const phi=ang(dx,dy),c=(l1*l1+d*d-l2*l2)/(2*l1*d);
+  const A=Math.acos(Math.max(-1,Math.min(1,c)))/R;
+  const a1=phi+bend*A,e=add(o,a1,l1);
+  return [a1,ang(p[0]-e[0],p[1]-e[1])];
+}
+function fk(r){
+  const g={};
+  g.hip=[r.x,r.y]; g.neck=add(g.hip,r.t,L.torso);
+  const px=Math.cos(r.t*R),py=Math.sin(r.t*R);
+  const mid=[(g.hip[0]+g.neck[0])/2,(g.hip[1]+g.neck[1])/2];
+  g.ctrl=[mid[0]+px*r.c*2,mid[1]+py*r.c*2];
+  g.headBase=add(g.neck,r.h,L.neck); g.head=add(g.neck,r.h,L.neck+L.head);
+  g.sh1=[g.neck[0]+px*r.sw,g.neck[1]+py*r.sw]; g.sh2=[g.neck[0]-px*r.sw,g.neck[1]-py*r.sw];
+  g.hip1=[g.hip[0]+px*r.hw,g.hip[1]+py*r.hw]; g.hip2=[g.hip[0]-px*r.hw,g.hip[1]-py*r.hw];
+  g.px=px; g.py=py;
+  for(const i of [1,2]){
+    const [a,b,f]=r["l"+i], s=r["ls"+i];
+    const k=add(g["hip"+i],a,L.th*s), an=add(k,b,L.sh*s);
+    g["knee"+i]=k; g["ankle"+i]=an; g["toe"+i]=add(an,f,r.fl);
+    g["calf"+i]=[lerp(k[0],an[0],.45),lerp(k[1],an[1],.45)];
+    const [u,v,hd]=r["a"+i];
+    const e=add(g["sh"+i],u,L.ua), w=add(e,v,L.fa);
+    g["elbow"+i]=e; g["wrist"+i]=w; g["tip"+i]=add(w,hd,L.hand);
+  }
+  return g;
+}
+const SIDE={x:120,y:117,t:0,h:0,c:0,sw:0,hw:0,fl:11,ls1:1,ls2:1,a1:[172,176],a2:[186,182],l1:[178,182,90],l2:[183,178,90]};
+const FRONT={x:120,y:117,t:0,h:0,c:0,sw:14,hw:8,fl:5,ls1:1,ls2:1,a1:[166,174],a2:[194,186],l1:[177,180,110],l2:[183,180,-110]};
+function solve(spec,view){
+  const r=Object.assign({},view==="front"?FRONT:SIDE,spec);
+  const legs={l1:r.l1,l2:r.l2}, arms={a1:r.a1,a2:r.a2};
+  r.a1=[180,180,180]; r.a2=[180,180,180];
+  for(const i of [1,2]){
+    const s=legs["l"+i]; if(Array.isArray(s)){r["l"+i]=[s[0],s[1],s[2]??90];continue}
+    const g=fk(Object.assign({},r,{l1:[180,180,90],l2:[180,180,90]}));
+    const hp=g["hip"+i], sc=r["ls"+i];
+    let th,sh;
+    if(s.knee){th=ang(s.knee[0]-hp[0],s.knee[1]-hp[1]);const k=add(hp,th,L.th*sc);sh=s.to?ang(s.to[0]-k[0],s.to[1]-k[1]):s.sh}
+    else [th,sh]=ik(hp,s.to,L.th*sc,L.sh*sc,s.bend??-1);
+    r["l"+i]=[th,sh,s.ft??90];
+  }
+  for(const i of [1,2]){
+    const s=arms["a"+i]; if(Array.isArray(s)){r["a"+i]=[s[0],s[1],s[2]??s[1]];continue}
+    const g=fk(r);
+    let p=typeof s.to==="string"?g[s.to]:s.to; const o=s.off||[0,0]; p=[p[0]+o[0],p[1]+o[1]];
+    const [u,v]=ik(g["sh"+i],p,L.ua,L.fa,s.bend??1);
+    r["a"+i]=[u,v,s.hd??v];
+  }
+  return r;
+}
+const NUM=["x","y","c","sw","hw","fl","ls1","ls2"], ANG=["t","h"];
+function mix(A,B,t){
+  const r={};
+  for(const k of NUM)r[k]=lerp(A[k],B[k],t);
+  for(const k of ANG)r[k]=lerpA(A[k],B[k],t);
+  for(const k of ["a1","a2","l1","l2"])r[k]=A[k].map((v,j)=>lerpA(v,B[k][j],t));
+  return r;
+}
+const NS="http://www.w3.org/2000/svg";
+const f1=n=>Math.round(n*10)/10;
+const P=p=>f1(p[0])+" "+f1(p[1]);
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function qpt(a,c,b,t){const u=1-t;return[u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]]}
+function curvePart(g,t0,t1,off){
+  let d="";for(let i=0;i<=10;i++){const t=t0+(t1-t0)*i/10;let p=qpt(g.hip,g.ctrl,g.neck,t);if(off)p=[p[0]+g.px*off,p[1]+g.py*off];d+=(i?"L":"M")+P(p)}
+  return d;
+}
+function drawProps(svg,props){
+  const gp=el("g",{},svg);
+  el("rect",{x:0,y:G,width:W,height:H-G,fill:"var(--prop2)"},gp);
+  el("line",{x1:0,y1:G,x2:W,y2:G,stroke:"var(--floor)","stroke-width":2},gp);
+  for(const p of props||[]){
+    if(p.type==="wall"){el("rect",{x:p.x,y:14,width:W-p.x,height:G-14,fill:"var(--prop2)"},gp);el("line",{x1:p.x,y1:14,x2:p.x,y2:G,stroke:"var(--prop)","stroke-width":4},gp)}
+    if(p.type==="post"){el("rect",{x:p.x-4,y:p.y??14,width:8,height:G-(p.y??14),rx:2,fill:"var(--prop)"},gp)}
+    if(p.type==="bench"){el("rect",{x:p.x,y:G-p.h,width:p.w,height:7,rx:3,fill:"var(--prop)"},gp);el("rect",{x:p.x+5,y:G-p.h+5,width:6,height:p.h-5,fill:"var(--prop)"},gp);el("rect",{x:p.x+p.w-11,y:G-p.h+5,width:6,height:p.h-5,fill:"var(--prop)"},gp)}
+    if(p.type==="step"){el("rect",{x:p.x,y:G-p.h,width:p.w,height:p.h,rx:3,fill:"var(--prop)"},gp)}
+    if(p.type==="mat"){el("rect",{x:p.x,y:G-3,width:p.w,height:4,rx:2,fill:"var(--accent)",opacity:.35},gp)}
+  }
+}
+/* Tworzy rysunek ćwiczenia; zwraca funkcję draw(pose, intensywność, czas) */
+function makeFigure(svg,ex){
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  drawProps(svg,ex.props);
+  const fig=el("g",{},svg);
+  const ln={"stroke-linecap":"round","stroke-linejoin":"round",fill:"none"};
+  const front=ex.view==="front";
+  const farCol=front?"var(--fig)":"var(--fig2)";
+  const strap=ex.strap?el("path",Object.assign({stroke:"var(--accent)","stroke-width":3,"stroke-dasharray":"1 0"},ln),fig):null;
+  const arm2=el("path",Object.assign({stroke:farCol,"stroke-width":9},ln));
+  const leg2=el("path",Object.assign({stroke:farCol,"stroke-width":10},ln));
+  const torso=el("path",Object.assign({stroke:"var(--fig)","stroke-width":front?20:15},ln));
+  const shl=front?el("path",Object.assign({stroke:"var(--fig)","stroke-width":10},ln)):null;
+  const leg1=el("path",Object.assign({stroke:"var(--fig)","stroke-width":10},ln));
+  const arm1=el("path",Object.assign({stroke:"var(--fig)","stroke-width":9},ln));
+  const neck=el("path",Object.assign({stroke:"var(--fig)","stroke-width":7},ln));
+  const head=el("circle",{r:L.head,fill:"var(--fig)"});
+  const order=ex.order||(front?["leg2","leg1","torso","shl","neck","head","arm2","arm1"]:["arm2","leg2","torso","leg1","neck","head","arm1"]);
+  const parts={arm2,leg2,torso,shl,leg1,arm1,neck,head};
+  for(const k of order)if(parts[k])fig.appendChild(parts[k]);
+  const hl=el("g",{},fig), hls=(ex.hl||[]).map(k=>({k,e:el(k==="glute"?"circle":"path",Object.assign({stroke:"var(--hl)","stroke-width":k.startsWith("torso")||k.startsWith("side")?8:6},ln,k==="glute"?{fill:"var(--hl)",stroke:"none",r:7}:{}),hl)}));
+  return function draw(r,I,time,flip){
+    fig.setAttribute("transform",flip?`translate(${W} 0) scale(-1 1)`:"");
+    const g=fk(r);
+    const limbA=i=>"M"+P(g["sh"+i])+"L"+P(g["elbow"+i])+"L"+P(g["wrist"+i])+"L"+P(g["tip"+i]);
+    const limbL=i=>"M"+P(g["hip"+i])+"L"+P(g["knee"+i])+"L"+P(g["ankle"+i])+"L"+P(g["toe"+i]);
+    arm1.setAttribute("d",limbA(1)); arm2.setAttribute("d",limbA(2));
+    leg1.setAttribute("d",limbL(1)); leg2.setAttribute("d",limbL(2));
+    if(front){torso.setAttribute("d","M"+P(g.hip)+"Q"+P(g.ctrl)+" "+P(g.neck));
+      shl.setAttribute("d","M"+P(g.sh1)+"L"+P(g.sh2)+"M"+P(g.hip1)+"L"+P(g.hip2));}
+    else torso.setAttribute("d","M"+P(g.hip)+"Q"+P(g.ctrl)+" "+P(g.neck));
+    neck.setAttribute("d","M"+P(g.neck)+"L"+P(g.headBase));
+    head.setAttribute("cx",f1(g.head[0])); head.setAttribute("cy",f1(g.head[1]));
+    if(strap){const a=g[ex.strap[0]],b=g[ex.strap[1]],c=g[ex.strap[2]]||b;strap.setAttribute("d","M"+P(a)+"L"+P(b)+"L"+P(c))}
+    const op=I<=0?0:Math.min(1,I)*(.62+.38*Math.sin(time*5));
+    for(const {k,e} of hls){
+      let d="";
+      const seg=(a,b)=>"M"+P(a)+"L"+P(b);
+      if(/^ua\d/.test(k))d=seg(g["sh"+k[2]],g["elbow"+k[2]]);
+      else if(/^fa\d/.test(k))d=seg(g["elbow"+k[2]],g["wrist"+k[2]]);
+      else if(/^th\d/.test(k))d=seg(g["hip"+k[2]],g["knee"+k[2]]);
+      else if(/^shin\d/.test(k))d=seg(g["knee"+k[4]],g["ankle"+k[4]]);
+      else if(/^trap\d/.test(k))d=seg(g.neck,g["sh"+k[4]]);
+      else if(k==="neck")d=seg(g.neck,g.headBase);
+      else if(k==="torso")d=curvePart(g,.08,.92);
+      else if(k==="torsoUp")d=curvePart(g,.55,.95);
+      else if(k==="torsoLow")d=curvePart(g,.05,.5);
+      else if(k==="side1")d=curvePart(g,.1,.9,7);
+      else if(k==="glute"){const c=[g.hip[0]-g.px*6+dir(r.t)[0]*2,g.hip[1]-g.py*6+dir(r.t)[1]*2];e.setAttribute("cx",f1(c[0]));e.setAttribute("cy",f1(c[1]));e.setAttribute("opacity",op);continue}
+      e.setAttribute("d",d); e.setAttribute("opacity",op);
+    }
+  };
+}
+const ease=t=>.5-.5*Math.cos(Math.PI*t);
+
+/* ================= Ćwiczenia ================= */
+const CATS=[
+  {id:"rece",name:"Barki i ręce",desc:"Barki, triceps, przedramiona"},
+  {id:"kreg",name:"Kręgosłup i plecy",desc:"Plecy, lędźwie, najszerszy"},
+  {id:"dwug",name:"Dwugłowy uda",desc:"Tył uda"},
+  {id:"czwo",name:"Czworogłowy uda",desc:"Przód uda"},
+  {id:"bio",name:"Biodra i pośladki",desc:"Zginacze bioder, przywodziciele, pośladki"},
+  {id:"lyd",name:"Łydki",desc:"Łydka i ścięgno Achillesa"},
+  {id:"kla",name:"Klatka piersiowa",desc:"Klatka i przód barków"},
+  {id:"szy",name:"Szyja",desc:"Kark i boki szyi"}
+];
+const SUP={x:118,y:179,t:-90,h:-90}; // leżenie na plecach (głowa w lewo)
+const PRO={x:98,y:179,t:90,h:85,l1:[-90,-91,-95],l2:[-92,-89,-95]}; // leżenie na brzuchu
+const EX=[
+ {id:"bark-krzyz",cat:"rece",name:"Ręka przyciągnięta do klatki",muscles:"Tył barku, łopatka",view:"front",hold:30,sides:true,
+  A:{},B:{a1:[-98,-92],a2:{to:"elbow1",off:[6,5],bend:-1}},hl:["ua1"],
+  steps:["Stań prosto, barki opuszczone.","Wyprostowaną rękę przełóż poziomo przed klatką na drugą stronę.","Drugą ręką przytrzymaj ją nad łokciem i przyciągnij do klatki.","Trzymaj, oddychaj spokojnie, potem zmień stronę."],
+  tip:"Nie unoś barku do ucha – ma zostać nisko."},
+ {id:"triceps",cat:"rece",name:"Triceps za głową",muscles:"Triceps, najszerszy grzbietu",view:"front",hold:30,sides:true,
+  A:{},B:{a1:[-14,186],a2:{to:"elbow1",off:[-3,-3],bend:-1}},hl:["ua1"],order:["leg2","leg1","torso","shl","arm1","neck","head","arm2"],
+  steps:["Unieś rękę w górę i zegnij ją w łokciu – dłoń opada za głowę między łopatki.","Drugą ręką złap łokieć od góry.","Delikatnie dociśnij łokieć w dół i do środka.","Trzymaj, potem zmień rękę."],
+  tip:"Głowa prosto, nie wypychaj jej do przodu."},
+ {id:"przedramie",cat:"rece",name:"Przedramię (zginacze nadgarstka)",muscles:"Przedramię od strony dłoni",view:"side",hold:25,sides:true,
+  A:{a1:[90,90,90],a2:[176,178]},B:{a1:[90,90,176],a2:{to:"tip1",off:[3,1],bend:1}},hl:["fa1"],
+  steps:["Wyprostuj rękę przed sobą, dłonią do przodu.","Palce skieruj w dół.","Drugą ręką przyciągnij palce do siebie.","Łokieć cały czas prosty."],
+  tip:"Ciągnij łagodnie – to małe mięśnie. Dobre po ćwiczeniach z chwytem (wiosłowanie, martwy ciąg)."},
+ {id:"kot-krowa",cat:"kreg",name:"Koci grzbiet (kot–krowa)",muscles:"Cały kręgosłup",view:"side",hold:40,sides:false,dyn:true,
+  A:{x:88,y:147,t:70,h:120,c:0,l1:[180,-90,-90],l2:[176,-86,-90],a1:{to:[139,183.5],bend:1,hd:92},a2:{to:[135,183.5],bend:1,hd:92}},
+  B:{x:88,y:147,t:72,h:158,c:-11,l1:[180,-90,-90],l2:[176,-86,-90],a1:{to:[139,183.5],bend:1,hd:92},a2:{to:[135,183.5],bend:1,hd:92}},
+  C:{x:88,y:149,t:68,h:62,c:9,l1:[180,-90,-90],l2:[176,-86,-90],a1:{to:[139,183.5],bend:1,hd:92},a2:{to:[135,183.5],bend:1,hd:92}},
+  seq:["A","B","C"],hl:["torso"],props:[{type:"mat",x:30,w:180}],
+  steps:["Klęk podparty: dłonie pod barkami, kolana pod biodrami.","Na wydechu zaokrąglij plecy do góry jak kot, broda do klatki.","Na wdechu powoli opuść brzuch i unieś głowę – plecy lekko wygięte.","Płynnie przechodź między pozycjami, 8–10 razy."],
+  tip:"Ruch powolny, zgrany z oddechem. Bez bólu w lędźwiach."},
+ {id:"dziecko",cat:"kreg",name:"Pozycja dziecka",muscles:"Plecy, najszerszy grzbietu, lędźwie",view:"side",hold:40,sides:false,
+  A:{x:108,y:166,t:0,h:0,l1:{knee:[140,181],sh:-90,ft:-92},l2:{knee:[138,181],sh:-90,ft:-92},a1:{to:[134,166]},a2:{to:[132,166]}},
+  B:{x:104,y:166,t:97,c:-6,h:110,l1:{knee:[140,181],sh:-90,ft:-92},l2:{knee:[138,181],sh:-90,ft:-92},a1:{to:[214,181],bend:-1,hd:92},a2:{to:[210,181],bend:-1,hd:92}},
+  hl:["torso","ua1"],props:[{type:"mat",x:40,w:190}],
+  steps:["Uklęknij i usiądź na piętach.","Pochyl tułów do przodu, kładąc brzuch na udach.","Wyciągnij ręce daleko przed siebie, czoło oprzyj o podłogę.","Oddychaj głęboko „w plecy”."],
+  tip:"Możesz rozsunąć kolana szerzej, jeśli brzuch nie mieści się na udach."},
+ {id:"kobra",cat:"kreg",name:"Kobra (wyprost pleców)",muscles:"Brzuch, odcinek lędźwiowy",view:"side",hold:25,sides:false,
+  A:Object.assign({},PRO,{a1:{to:[141,181],bend:1,hd:92},a2:{to:[138,181],bend:1,hd:92}}),
+  B:Object.assign({},PRO,{t:56,c:9,h:12,a1:{to:[141,181],bend:-1,hd:92},a2:{to:[138,181],bend:-1,hd:92}}),
+  hl:["torsoLow"],props:[{type:"mat",x:20,w:200}],
+  steps:["Połóż się na brzuchu, dłonie przy klatce.","Wciśnij dłonie w podłogę i powoli unieś klatkę.","Biodra zostają na macie, barki z dala od uszu.","Wracaj powoli i powtórz."],
+  tip:"Unoś się tylko tak wysoko, jak nie boli w lędźwiach. Łokcie mogą zostać lekko zgięte."},
+ {id:"sklon-bok",cat:"kreg",name:"Skłon w bok z ręką w górze",muscles:"Boki tułowia, najszerszy grzbietu",view:"front",hold:25,sides:true,
+  A:{a1:[-4,-2]},B:{x:124,t:-17,c:-3,h:-22,a1:[-42,-62],a2:{to:"hip2",off:[-3,2],bend:-1}},hl:["side1","ua1"],
+  steps:["Stań w lekkim rozkroku.","Jedną rękę wyciągnij wysoko w górę, drugą oprzyj na biodrze.","Przechyl tułów w bok, sięgając ręką jak najdalej.","Nie pochylaj się do przodu ani do tyłu."],
+  tip:"Myśl o wydłużeniu boku, a nie o głębokim przechyle."},
+ {id:"kolana-klatka",cat:"kreg",name:"Kolana do klatki leżąc",muscles:"Lędźwie, pośladki",view:"side",hold:30,sides:false,
+  A:Object.assign({},SUP,{l1:{to:[150,183],bend:-1,ft:90},l2:{to:[146,183],bend:-1,ft:90},a1:[96,92],a2:[94,90]}),
+  B:Object.assign({},SUP,{l1:[-38,96,60],l2:[-33,98,60],a1:{to:"knee1",off:[3,5],bend:-1},a2:{to:"knee2",off:[4,5],bend:-1}}),
+  hl:["torsoLow","glute"],props:[{type:"mat",x:20,w:200}],
+  steps:["Połóż się na plecach.","Przyciągnij oba kolana do klatki.","Obejmij je dłońmi pod kolanami.","Rozluźnij kark i pozwól lędźwiom przylgnąć do podłogi."],
+  tip:"Możesz delikatnie kołysać się na boki – to masuje dolny odcinek pleców."},
+ {id:"dwug-siad",cat:"dwug",name:"Skłon do nóg w siadzie",muscles:"Dwugłowy uda, łydki",view:"side",hold:30,sides:false,
+  A:{x:90,y:177,t:0,l1:[92,92,2],l2:[90,90,0],a1:{to:[128,170]},a2:{to:[124,170]}},
+  B:{x:90,y:177,t:64,c:-3,h:100,l1:[92,92,2],l2:[90,90,0],a1:{to:"toe1",off:[0,2],bend:-1},a2:{to:"toe2",off:[-3,4],bend:-1}},
+  hl:["th1"],props:[{type:"mat",x:20,w:190}],
+  steps:["Usiądź z wyprostowanymi nogami, palce stóp do góry.","Wyprostuj plecy.","Pochyl się od bioder i sięgnij do stóp (albo do łydek).","Klatka prowadzi ruch, nie głowa."],
+  tip:"Proste plecy są ważniejsze niż dotknięcie stóp. Kolana mogą być minimalnie ugięte."},
+ {id:"dwug-lawka",cat:"dwug",name:"Noga na ławce",muscles:"Dwugłowy uda",view:"side",hold:30,sides:true,
+  A:{x:106,l1:{to:[170,138],bend:-1,ft:4},l2:[182,178,90]},
+  B:{x:106,t:46,h:62,l1:{to:[170,138],bend:-1,ft:4},l2:[182,178,90],a1:{to:"calf1",off:[-6,-4]},a2:{to:"calf1",off:[-10,-4]}},
+  hl:["th1"],props:[{type:"bench",x:150,w:70,h:46}],
+  steps:["Połóż piętę na ławce lub stopniu, noga prosta.","Druga noga stoi stabilnie, kolano lekko miękkie.","Z prostymi plecami pochyl się do przodu od bioder.","Ręce oprzyj na udzie lub piszczeli."],
+  tip:"Czubek stopy ku górze. Nie garb się – lepiej pochylić się mniej."},
+ {id:"dwug-lez",cat:"dwug",name:"Noga w górę leżąc (z ręcznikiem)",muscles:"Dwugłowy uda, łydka",view:"side",hold:30,sides:true,
+  A:Object.assign({},SUP,{l1:{to:[150,183],bend:-1,ft:90},l2:[90,90,2],a1:[150,140],a2:[176,95]}),
+  B:Object.assign({},SUP,{l1:[-4,-4,-80],l2:[90,90,2],a1:{to:"ankle1",off:[-14,24],bend:1},a2:[176,95]}),
+  strap:["wrist1","toe1","ankle1"],hl:["th1"],props:[{type:"mat",x:20,w:200}],
+  steps:["Połóż się na plecach, druga noga prosta na podłodze.","Załóż ręcznik lub pasek na stopę.","Wyprostuj nogę w górę i przyciągaj ją ręcznikiem do siebie.","Biodra i druga noga zostają na podłodze."],
+  tip:"Najbezpieczniejsze rozciąganie tyłu uda – plecy są podparte."},
+ {id:"czwo-stoj",cat:"czwo",name:"Pięta do pośladka na stojąco",muscles:"Czworogłowy uda",view:"side",hold:30,sides:true,
+  A:{x:118,a2:{to:[170,84],bend:1}},B:{x:118,l1:[184,-22,-35],a2:{to:[170,84],bend:1},a1:{to:"ankle1",off:[-2,3],bend:1}},
+  hl:["th1"],props:[{type:"wall",x:174}],
+  steps:["Stań bokiem lub przodem do ściany i oprzyj się jedną ręką.","Zegnij nogę i złap stopę za kostkę.","Przyciągnij piętę do pośladka – kolana obok siebie.","Lekko wypchnij biodro do przodu."],
+  tip:"Kolano ma celować w podłogę, nie w bok. Nie wyginaj lędźwi."},
+ {id:"czwo-lez",cat:"czwo",name:"Pięta do pośladka leżąc",muscles:"Czworogłowy uda",view:"side",hold:30,sides:true,
+  A:Object.assign({},PRO,{t:65,h:78,a2:[178,92],a1:[174,88]}),
+  B:Object.assign({},PRO,{t:65,h:78,l1:[-90,66,58],a2:[178,92],a1:{to:"ankle1",off:[2,-1],bend:-1}}),
+  hl:["th1"],props:[{type:"mat",x:20,w:200}],
+  steps:["Połóż się na brzuchu, oprzyj się na przedramieniu.","Zegnij nogę i złap stopę ręką z tej samej strony.","Przyciągnij piętę do pośladka.","Biodra dociśnięte do podłogi."],
+  tip:"Dobra wersja, jeśli na stojąco trudno utrzymać równowagę."},
+ {id:"wykrok",cat:"bio",name:"Wykrok w klęku (zginacze bioder)",muscles:"Biodrowo-lędźwiowy, przód biodra",view:"side",hold:30,sides:true,
+  A:{x:112,y:149,t:0,l1:{knee:[98,181],sh:-90,ft:-90},l2:{to:[164,183],bend:-1,ft:90},a1:{to:"knee2",off:[-2,-5]},a2:{to:"knee2",off:[-5,-5]}},
+  B:{x:126,y:156,t:-6,c:4,h:-6,l1:{knee:[98,181],sh:-90,ft:-90},l2:{to:[164,183],bend:-1,ft:90},a1:[-6,-4],a2:[-2,0]},
+  hl:["th1"],props:[{type:"mat",x:40,w:170}],
+  steps:["Uklęknij na jedno kolano, druga noga z przodu, kolano nad stopą.","Napnij pośladek nogi, która klęczy.","Przesuń biodra do przodu, tułów prosto.","Dla mocniejszego efektu unieś ręce w górę."],
+  tip:"Nie wyginaj lędźwi – wyobraź sobie, że chowasz „ogon” pod siebie."},
+ {id:"motylek",cat:"bio",name:"Motylek",muscles:"Przywodziciele (wewnętrzna strona uda)",view:"front",hold:30,sides:false,
+  A:{x:120,y:173,sw:14,hw:9,l1:{knee:[150,147],to:[125,182],ft:90},l2:{knee:[90,147],to:[115,182],ft:-90},a1:{to:"ankle1",off:[0,-3],bend:-1},a2:{to:"ankle2",off:[0,-3],bend:1}},
+  B:{x:120,y:173,sw:14,hw:9,l1:{knee:[164,176],to:[125,182],ft:90},l2:{knee:[76,176],to:[115,182],ft:-90},a1:{to:"ankle1",off:[0,-3],bend:-1},a2:{to:"ankle2",off:[0,-3],bend:1}},
+  hl:["th1","th2"],props:[{type:"mat",x:30,w:180}],
+  steps:["Usiądź, złącz podeszwy stóp i przyciągnij je do siebie.","Złap stopy dłońmi.","Pozwól kolanom opadać w stronę podłogi.","Plecy proste – możesz lekko pochylić się do przodu."],
+  tip:"Możesz łokciami delikatnie dociskać kolana w dół."},
+ {id:"czworka",cat:"bio",name:"Czwórka na ławce (pośladek)",muscles:"Pośladek, rotatory biodra",view:"side",hold:30,sides:true,
+  A:{x:96,y:136,t:0,ls1:.8,l2:{knee:[132,150],to:[134,183],ft:90},l1:{knee:[124,118],to:[132,146],ft:90},a1:{to:"knee1",off:[2,4]},a2:{to:"ankle1",off:[0,-2]}},
+  B:{x:96,y:136,t:38,h:64,ls1:.8,l2:{knee:[132,150],to:[134,183],ft:90},l1:{knee:[124,118],to:[132,146],ft:90},a1:{to:"knee1",off:[2,4]},a2:{to:"ankle1",off:[0,-2]}},
+  hl:["glute"],props:[{type:"bench",x:56,w:66,h:44}],
+  steps:["Usiądź na ławce lub krześle.","Połóż kostkę jednej nogi na kolanie drugiej (jak cyfra 4).","Z prostymi plecami pochyl się do przodu.","Dłonią możesz lekko docisnąć kolano w dół."],
+  tip:"Czuć to w pośladku i z boku biodra. Unikaj nacisku na samo kolano."},
+ {id:"lydka-sciana",cat:"lyd",name:"Łydka przy ścianie",muscles:"Łydka (mięsień brzuchaty)",view:"side",hold:30,sides:true,
+  A:{x:146,a1:{to:[192,84],bend:1},a2:{to:[192,80],bend:1}},
+  B:{x:126,y:122,t:26,l1:{to:[84,183],bend:-1,ft:90},l2:{to:[158,183],bend:-1,ft:90},a1:{to:[192,88],bend:1},a2:{to:[192,84],bend:1}},
+  hl:["shin1"],props:[{type:"wall",x:196}],
+  steps:["Oprzyj dłonie o ścianę.","Jedną nogę cofnij daleko, stopa płasko, pięta na podłodze.","Przednie kolano ugnij i przenieś ciężar w stronę ściany.","Tylna noga zostaje prosta."],
+  tip:"Palce tylnej stopy na wprost. Zegnij tylne kolano, żeby rozciągnąć niżej (płaszczkowaty)."},
+ {id:"lydka-stopien",cat:"lyd",name:"Pięty w dół na stopniu",muscles:"Łydka, ścięgno Achillesa",view:"side",hold:30,sides:false,
+  A:{x:110,y:95,l1:{to:[109,161],bend:-1,ft:90},l2:{to:[112,161],bend:-1,ft:90},a1:[174,170],a2:[178,174]},
+  B:{x:111,y:101,l1:{to:[110.5,167],bend:-1,ft:62},l2:{to:[113.5,167],bend:-1,ft:62},a1:[174,170],a2:[178,174]},
+  hl:["shin1"],props:[{type:"step",x:115,w:90,h:22}],
+  steps:["Stań przodem do schodka, przednią częścią stóp na krawędzi.","Trzymaj się poręczy lub ściany.","Powoli opuść pięty poniżej stopnia.","Kolana proste."],
+  tip:"Bez sprężynowania – opuść i trzymaj."},
+ {id:"drzwi",cat:"kla",name:"Klatka w drzwiach",muscles:"Klatka piersiowa, przód barku",view:"side",hold:30,sides:false,
+  A:{x:126,a1:{to:[104,40],bend:-1},a2:{to:[104,40],bend:-1}},
+  B:{x:140,t:7,h:6,l1:{to:[170,183],bend:-1,ft:90},l2:{to:[114,183],bend:-1,ft:90},a1:{to:[104,42],bend:-1},a2:{to:[104,42],bend:-1}},
+  hl:["torsoUp","ua1"],props:[{type:"post",x:96}],
+  steps:["Stań w drzwiach, przedramiona oprzyj o framugę, łokcie na wysokości barków.","Zrób mały krok do przodu.","Przenieś ciężar ciała przed linię drzwi, aż poczujesz klatkę.","Brzuch napięty, nie wyginaj lędźwi."],
+  tip:"Łokcie niżej = środek i dół klatki, wyżej = górna część."},
+ {id:"dlonie-tyl",cat:"kla",name:"Splecione dłonie za plecami",muscles:"Klatka piersiowa, przód barków, biceps",view:"side",hold:25,sides:false,
+  A:{a1:[198,192],a2:[196,190]},B:{t:-4,h:-10,c:3,a1:[236,232],a2:[234,230]},
+  hl:["torsoUp","ua1"],
+  steps:["Stań prosto, splecione dłonie za plecami.","Wyprostuj łokcie.","Ściągnij łopatki i unieś ręce w górę i do tyłu.","Klatka do przodu, głowa prosto."],
+  tip:"Świetne po dniu przy biurku – otwiera zgarbione barki."},
+ {id:"szyja-bok",cat:"szy",name:"Skłon głowy w bok",muscles:"Boczna część szyi, kaptur",view:"front",hold:25,sides:true,
+  A:{},B:{h:-32,a2:{to:"head",off:[5,-9],bend:1},a1:[170,176]},hl:["neck","trap1"],order:["leg2","leg1","torso","shl","arm1","neck","head","arm2"],
+  steps:["Usiądź lub stań prosto.","Przechyl głowę w bok – ucho do barku.","Dłoń z tej strony połóż na głowie i dociśnij bardzo delikatnie.","Drugi bark opuść w dół."],
+  tip:"Tylko lekki nacisk dłoni – szyja nie lubi siły."},
+ {id:"szyja-przod",cat:"szy",name:"Broda do klatki",muscles:"Kark, górna część pleców",view:"side",hold:25,sides:false,
+  A:{},B:{h:42,a1:{to:"head",off:[-8,-6],bend:-1},a2:{to:"head",off:[-9,-5],bend:-1}},hl:["neck"],
+  steps:["Stań lub usiądź prosto.","Spleć dłonie na tyle głowy.","Pozwól głowie opaść – broda w stronę klatki.","Ciężar rąk wystarczy, nie ciągnij."],
+  tip:"Plecy zostają proste, ruch jest tylko w szyi."}
+];
+const QUICK=["dziecko","kot-krowa","dwug-lez","czwo-stoj","wykrok","lydka-sciana","drzwi","bark-krzyz","triceps"];
+const byId={};EX.forEach(e=>{byId[e.id]=e;
+  const keys=e.seq||["A","B"];e.poses={};for(const k of keys)e.poses[k]=solve(e[k],e.view);});
+
+/* ================= Stan / pamięć ================= */
+const store={get(k,d){try{const v=localStorage.getItem("rozc:"+k);return v==null?d:JSON.parse(v)}catch(_){return d}},
+  set(k,v){try{localStorage.setItem("rozc:"+k,JSON.stringify(v))}catch(_){}}};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const holdOf=ex=>store.get("hold:"+ex.id,ex.hold);
+function markDone(ex){const m=store.get("done",{});m[ex.id]=today();store.set("done",m)}
+const doneToday=ex=>store.get("done",{})[ex.id]===today();
+
+/* ================= Animacja ================= */
+let anims=[];   // aktywne animacje na ekranie
+function animLoop(ts){
+  const t=ts/1000;
+  for(const a of anims)a.tick(t);
+  if(anims.length)requestAnimationFrame(animLoop);
+}
+function startAnim(a){anims.push(a);if(anims.length===1)requestAnimationFrame(animLoop)}
+function stopAnims(){anims=[]}
+
+/* demo: A → B (trzymaj) → A ; dla ruchomych ćwiczeń kolejne pozy w pętli */
+function demoPlayer(svg,ex){
+  const draw=makeFigure(svg,ex);
+  const keys=ex.seq||["A","B"];
+  const segs=[];
+  if(ex.dyn){for(let i=0;i<keys.length;i++){const a=keys[i],b=keys[(i+1)%keys.length];if(i===0&&b===keys[1]&&keys.length>2){}segs.push({a,b,move:1.6,hold:.9})}
+    // kot-krowa: A→B, B→C, C→B... pętla B↔C
+    segs.length=0;segs.push({a:"B",b:"C",move:1.8,hold:1},{a:"C",b:"B",move:1.8,hold:1});}
+  else segs.push({a:"A",b:"A",move:0,hold:.7},{a:"A",b:"B",move:1.7,hold:2.6},{a:"B",b:"A",move:1.4,hold:0});
+  const total=segs.reduce((s,x)=>s+x.move+x.hold,0);
+  const st={mode:"demo",flip:false,start:null,holdFrom:null};
+  st.tick=function(t){
+    if(st.start==null)st.start=t;
+    let pose,I;
+    if(st.mode==="hold"){ // wejście w rozciąganie i trzymanie
+      if(st.holdFrom==null)st.holdFrom=t;
+      if(ex.dyn){const u=((t-st.holdFrom)%total);pose=at(u);I=1}
+      else{const k=Math.min(1,(t-st.holdFrom)/1.4);const e=ease(k);pose=mix(ex.poses.A,ex.poses.B,e);I=e}
+    }else if(st.mode==="rest"){pose=ex.dyn?ex.poses.B:ex.poses.A;I=0}
+    else{const u=(t-st.start)%total;pose=at(u);I=ex.dyn?1:st.lastI}
+    draw(pose,I,t,st.flip);
+  };
+  function at(u){
+    for(const s of segs){
+      if(u<s.move){const e=ease(u/s.move);st.lastI=s.a==="A"?e:(s.b==="A"?1-e:1);return mix(ex.poses[s.a],ex.poses[s.b],e)}
+      u-=s.move;
+      if(u<s.hold){st.lastI=s.b==="A"?0:1;return ex.poses[s.b]}
+      u-=s.hold;
+    }
+    st.lastI=0;return ex.poses[segs[0].a];
+  }
+  st.setMode=function(m){st.mode=m;st.holdFrom=null;st.start=null};
+  startAnim(st);
+  return st;
+}
+function thumb(ex){
+  const svg=document.createElementNS(NS,"svg");
+  svg.setAttribute("aria-hidden","true");
+  const draw=makeFigure(svg,ex);
+  draw(ex.dyn?ex.poses.B:ex.poses.B,1,Math.PI/10,false);
+  return svg;
+}
+
+/* ================= Dźwięk / wibracje / ekran ================= */
+let actx=null;
+function beep(f=880,d=.12,v=.25){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d+.02)}catch(_){}}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}}
+let wake=null;
+async function keepAwake(on){try{if(on&&"wakeLock" in navigator&&!wake){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}else if(!on&&wake){await wake.release();wake=null}}catch(_){}}
+
+/* ================= Widoki ================= */
+const app=document.getElementById("app");
+const icon={
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1"/></svg>',
+  reset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>',
+  next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>'
+};
+function h(html){const t=document.createElement("template");t.innerHTML=html.trim();return t.content.firstChild}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function header(title,sub,backTo){
+  const hd=h(`<header class="top">${backTo!=null?`<button class="back" aria-label="Wstecz">${icon.back}</button>`:""}<div class="t"><div class="brand">Rozciąganie</div><h1>${esc(title)}</h1>${sub?`<p class="sub">${esc(sub)}</p>`:""}</div></header>`);
+  if(backTo!=null)hd.querySelector(".back").onclick=()=>go(backTo);
+  return hd;
+}
+function footer(){return h(`<div class="foot"><p>Rozciągaj się łagodnie, bez bólu. Czerwony kolor pokazuje, co ma się rozciągać.</p><p>Wersja 1 · 01.12.2026</p></div>`)}
+function fmt(s){s=Math.max(0,Math.ceil(s));return s>=60?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):String(s)}
+function exTime(ex){return holdOf(ex)*(ex.sides?2:1)+(ex.sides?5:0)}
+
+function viewHome(){
+  app.append(header("Rozciąganie","Wybierz partię ciała"));
+  const qmin=Math.round(QUICK.reduce((s,id)=>s+exTime(byId[id])+6,0)/60);
+  const q=h(`<button class="card quick"><span class="ic">${icon.play}</span><span><b>Szybka sesja po treningu</b><span>${QUICK.length} ćwiczeń · ok. ${qmin} min · całe ciało</span></span></button>`);
+  q.onclick=()=>go("#sesja/szybka");
+  app.append(q);
+  const grid=h(`<div class="cats"></div>`);
+  for(const c of CATS){
+    const list=EX.filter(e=>e.cat===c.id);
+    const b=h(`<button class="card cat"><b>${esc(c.name)}</b><span>${list.length} ${list.length>=5?"ćwiczeń":"ćwiczenia"} · ${esc(c.desc)}</span></button>`);
+    b.prepend(thumb(list[0]));
+    b.onclick=()=>go("#kat/"+c.id);
+    grid.append(b);
+  }
+  app.append(grid,footer());
+}
+function viewCat(id){
+  const c=CATS.find(x=>x.id===id);if(!c)return go("");
+  const list=EX.filter(e=>e.cat===id);
+  app.append(header(c.name,c.desc,""));
+  const mins=Math.max(1,Math.round(list.reduce((s,e)=>s+exTime(e)+6,0)/60));
+  const s=h(`<button class="btn">${icon.play} Zrób wszystkie po kolei · ok. ${mins} min</button>`);
+  s.onclick=()=>go("#sesja/"+id);
+  const ul=h(`<div class="list"></div>`);
+  for(const e of list){
+    const b=h(`<button class="card item"><div class="tx"><b>${esc(e.name)}</b><span>${esc(e.muscles)}</span><span>${e.dyn?"ruch w pętli · "+holdOf(e)+" s":holdOf(e)+" s"+(e.sides?" · każda strona":"")}</span>${doneToday(e)?'<span class="done">✓ zrobione dziś</span>':""}</div></button>`);
+    b.prepend(thumb(e));
+    b.onclick=()=>go("#cw/"+e.id);
+    ul.append(b);
+  }
+  app.append(ul,s,footer());
+}
+
+/* Ekran ćwiczenia (również krok sesji) */
+let timer=null;
+function viewEx(ex,sess){
+  const backTo=sess?(sess.cat?"#kat/"+sess.cat:""):"#kat/"+ex.cat;
+  const cat=CATS.find(c=>c.id===ex.cat);
+  app.append(header(ex.name,sess?`Sesja · ${sess.i+1} z ${sess.list.length}`:cat.name,backTo));
+  const stage=h(`<div class="card stage"><svg role="img" aria-label="Animacja: ${esc(ex.name)}"></svg><span class="side" hidden></span><span class="phase" hidden></span></div>`);
+  app.append(stage);
+  const player=demoPlayer(stage.querySelector("svg"),ex);
+  const sideEl=stage.querySelector(".side"),phaseEl=stage.querySelector(".phase");
+  app.append(h(`<div class="chips"><span class="chip hl">${esc(ex.muscles)}</span>${ex.sides?'<span class="chip">Obie strony</span>':""}${ex.dyn?'<span class="chip">Ruch płynny</span>':""}</div>`));
+
+  const tbox=h(`<div class="card timer">
+    <div class="trow"><div><div class="tlabel" data-l>Czas</div><div class="big num" data-t>${fmt(holdOf(ex))}</div></div>
+      <div class="step"><button data-m aria-label="Krócej">−</button><span class="v num" data-v>${holdOf(ex)} s</span><button data-p aria-label="Dłużej">+</button></div></div>
+    <div class="bar"><i></i></div>
+    <div class="rowbtns"><button class="btn" data-go>${icon.play} Start</button><button class="btn sec" data-r style="width:auto;flex:none" aria-label="Od nowa">${icon.reset}</button></div>
+  </div>`);
+  app.append(tbox);
+  if(sess){
+    const sb=h(`<div class="sessbar"><button class="btn sec" data-prev>${icon.back} Poprzednie</button><button class="btn sec" data-next>Następne ${icon.next}</button></div>`);
+    const pr=sb.querySelector("[data-prev]"),nx=sb.querySelector("[data-next]");
+    if(sess.i===0)pr.disabled=true,pr.style.opacity=.4;
+    pr.onclick=()=>go(`#sesja/${sess.key}/${sess.i-1}`);
+    nx.onclick=()=>sess.i+1<sess.list.length?go(`#sesja/${sess.key}/${sess.i+1}`):go(backTo);
+    if(sess.i+1>=sess.list.length)nx.innerHTML="Zakończ";
+    app.append(sb);
+  }
+  const how=h(`<div class="card howto"><h2>Jak to zrobić</h2><ol>${ex.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol><p class="tip"><b>Uwaga:</b> ${esc(ex.tip)}</p></div>`);
+  app.append(how,footer());
+
+  const $=s=>tbox.querySelector(s);
+  const tEl=$("[data-t]"),lEl=$("[data-l]"),bar=$(".bar i"),goBtn=$("[data-go]");
+  const setGo=run=>goBtn.innerHTML=run?icon.pause+" Pauza":icon.play+(T.started?" Wznów":" Start");
+  $("[data-m]").onclick=()=>chg(-5); $("[data-p]").onclick=()=>chg(5);
+  function chg(d){if(T.started)return;const v=Math.max(10,Math.min(180,holdOf(ex)+d));store.set("hold:"+ex.id,v);$("[data-v]").textContent=v+" s";tEl.textContent=fmt(v)}
+  // fazy: [{type:'hold',side:1|2|0,dur},{type:'switch',dur:5}]
+  function phases(){const d=holdOf(ex);return ex.sides?[{type:"hold",side:1,dur:d},{type:"switch",dur:5},{type:"hold",side:2,dur:d}]:[{type:"hold",side:0,dur:d}]}
+  const T={started:false,run:false,ph:phases(),i:0,left:0,last:0};
+  T.left=T.ph[0].dur;
+  function enter(i){
+    T.i=i;const p=T.ph[i];T.left=p.dur;
+    if(p.type==="hold"){player.flip=p.side===2;player.setMode("hold");phaseEl.hidden=false;phaseEl.textContent=ex.dyn?"Ruch":"Trzymaj";
+      sideEl.hidden=!ex.sides;sideEl.textContent=p.side===2?"Druga strona":"Pierwsza strona";lEl.textContent=ex.sides?(p.side===2?"Druga strona":"Pierwsza strona"):"Trzymaj";}
+    else{player.setMode("rest");phaseEl.hidden=false;phaseEl.textContent="Zmiana";sideEl.hidden=false;sideEl.textContent="Zmień stronę";lEl.textContent="Zmień stronę";player.flip=true}
+  }
+  function tick(){
+    if(!T.run)return;
+    const now=performance.now();const dt=(now-T.last)/1000;T.last=now;
+    const before=Math.ceil(T.left);T.left-=dt;const after=Math.ceil(T.left);
+    if(after!==before&&after<=3&&after>0)beep(660,.08,.18);
+    if(T.left<=0){
+      if(T.i+1<T.ph.length){beep(990,.25);buzz(250);enter(T.i+1)}
+      else return finish();
+    }
+    const p=T.ph[T.i];tEl.textContent=fmt(T.left);
+    const totalAll=T.ph.reduce((s,x)=>s+x.dur,0),doneAll=T.ph.slice(0,T.i).reduce((s,x)=>s+x.dur,0)+(p.dur-T.left);
+    bar.style.width=(100*doneAll/totalAll)+"%";
+    timer=setTimeout(tick,100);
+  }
+  function finish(){
+    T.run=false;T.started=false;keepAwake(false);beep(1175,.35,.3);buzz([200,100,200]);markDone(ex);
+    bar.style.width="100%";tEl.textContent="✓";lEl.textContent="Gotowe";phaseEl.hidden=true;sideEl.hidden=true;player.setMode("demo");player.flip=false;setGo(false);
+    if(sess){
+      if(sess.i+1<sess.list.length){let n=5;lEl.textContent="Następne za "+n+" s";
+        const iv=setInterval(()=>{n--;if(!document.body.contains(tbox)){clearInterval(iv);return}if(n<=0){clearInterval(iv);go(`#sesja/${sess.key}/${sess.i+1}?auto`)}else lEl.textContent="Następne za "+n+" s"},1000);}
+      else lEl.textContent="Sesja zakończona 💪";
+    }
+  }
+  goBtn.onclick=()=>{
+    beep(0,0.01,0.0001);
+    if(!T.started){T.started=true;T.ph=phases();enter(0)}
+    T.run=!T.run;setGo(T.run);
+    if(T.run){T.last=performance.now();keepAwake(true);tick()}else{clearTimeout(timer);keepAwake(false)}
+  };
+  $("[data-r]").onclick=()=>{clearTimeout(timer);T.run=false;T.started=false;T.ph=phases();T.left=T.ph[0].dur;keepAwake(false);
+    tEl.textContent=fmt(holdOf(ex));lEl.textContent="Czas";bar.style.width="0";phaseEl.hidden=true;sideEl.hidden=true;player.flip=false;player.setMode("demo");setGo(false)};
+  if(sess&&sess.auto)setTimeout(()=>goBtn.click(),400);
+}
+
+function go(hash){if(location.hash===hash||(hash===""&&!location.hash))route();else location.hash=hash}
+function route(){
+  clearTimeout(timer);stopAnims();keepAwake(false);
+  app.innerHTML="";window.scrollTo(0,0);
+  const raw=location.hash.replace(/^#/,"");const [path,q]=raw.split("?");const parts=path.split("/");
+  if(parts[0]==="kat")return viewCat(parts[1]);
+  if(parts[0]==="cw"&&byId[parts[1]])return viewEx(byId[parts[1]]);
+  if(parts[0]==="sesja"){
+    const key=parts[1];const list=key==="szybka"?QUICK:EX.filter(e=>e.cat===key).map(e=>e.id);
+    const i=Math.max(0,Math.min(list.length-1,+parts[2]||0));
+    if(list.length)return viewEx(byId[list[i]],{key,list,i,cat:key==="szybka"?null:key,auto:q==="auto"});
+  }
+  viewHome();
+}
+window.addEventListener("hashchange",route);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&timer!=null){}});
+route();
+
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js",{scope:"./",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
+}
+</script>
+</body>
+</html>
