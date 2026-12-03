@@ -689,6 +689,14 @@ $("#pexp").onclick=()=>{const b=new Blob([JSON.stringify({moje:P,obserwowane:[..
 $("#pimp").onclick=()=>$("#pfile").click();
 $("#pfile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(Array.isArray(d.moje)){P=d.moje.filter(x=>x&&x.t&&x.n>0&&x.c>0);saveP()}if(Array.isArray(d.obserwowane)){fav=new Set(d.obserwowane);saveFav()}renderMoje();renderQuotes()}catch(x){const err=$("#perr");err.hidden=false;err.textContent="Nie udało się wczytać pliku kopii."}e.target.value=""};
 
+/* dodanie spółek z linku: #dodaj=<base64 JSON> (dane zostają w telefonie, część po # nie trafia na serwer); istniejące wpisy zostają */
+(()=>{const h=location.hash;if(!h.startsWith("#dodaj="))return;history.replaceState(null,"",location.pathname);
+  let d;try{d=JSON.parse(decodeURIComponent(escape(atob(h.slice(7).replace(/-/g,"+").replace(/_/g,"/")))))}catch(e){return}
+  const L=(Array.isArray(d)?d:d&&d.moje||[]).filter(x=>x&&typeof x.t==="string"&&x.n>0&&x.c>0).map(x=>({id:String(x.id||Math.random().toString(36).slice(2)),t:x.t,n:+x.n,c:+x.c,d:x.d?String(x.d):""}));
+  const nowe=L.filter(x=>!P.some(y=>y.id===x.id));if(!nowe.length)return;
+  if(!confirm("Dodać do Moich spółek "+nowe.length+" pozycji?\n\n"+nowe.map(x=>x.t+": "+x.n+" szt. po "+x.c.toFixed(2).replace(".",",")+" zł").join("\n")+"\n\nTo, co już masz w Moich spółkach, zostanie."))return;
+  P.push(...nowe);saveP();try{localStorage.setItem("tab","moje")}catch(e){}})();
+
 async function load(){
   const get=async f=>{try{const r=await fetch("data/"+f+"?t="+Date.now());return r.ok?await r.json():null}catch(e){return null}};
   [N,S,E,W]=await Promise.all([get("notowania.json"),get("spadki.json"),get("wydarzenia.json"),get("spadkowicze.json")]);
