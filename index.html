@@ -62,6 +62,11 @@ nav .badge{position:absolute;top:4px;left:calc(50% + 6px);min-width:16px;height:
 .list{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 64px 96px;gap:10px;align-items:center;padding:11px 12px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-top:0}
 .row:last-child{border-bottom:0}
+.row.fr{grid-template-columns:30px minmax(0,1fr) 64px 96px;gap:8px;padding-left:4px}
+.fs{width:30px;height:36px;display:grid;place-items:center;background:none;border:0;padding:0;color:var(--muted);cursor:pointer;border-radius:8px}
+.fs svg{width:19px;height:19px}
+.fs.on{color:var(--star)}
+.fs:active{background:var(--panel2)}
 .row:active{background:var(--panel2)}
 .nm{min-width:0}
 .nm b{font-weight:650;display:flex;align-items:center;gap:5px}
@@ -167,8 +172,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="q" placeholder="Szukaj spółki lub tickera" autocomplete="off"></label>
     <div class="seg" id="filters">
       <button data-f="all" aria-pressed="true">Wszystkie</button>
+      <button data-f="fav" aria-pressed="false">★ Ulubione</button>
       <button data-f="w20" aria-pressed="false">WIG20</button>
-      <button data-f="fav" aria-pressed="false">Obserwowane</button>
       <button data-f="down" aria-pressed="false">Spadki ≥5%</button>
       <button data-f="up" aria-pressed="false">Wzrosty ≥5%</button>
     </div>
@@ -205,7 +210,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       <button data-e="pos" aria-pressed="false">Pozytywne</button>
       <button data-e="neg" aria-pressed="false">Negatywne</button>
       <button data-e="w20" aria-pressed="false">WIG20</button>
-      <button data-e="fav" aria-pressed="false">Obserwowane</button>
+      <button data-e="fav" aria-pressed="false">★ Ulubione</button>
     </div>
     <div class="list" id="events"><div class="empty">Ładowanie wydarzeń…</div></div>
     <p class="note">Streszczenia raportów bieżących i okresowych spółek (ESPI/EBI) z oceną, czy wiadomość jest dobra czy zła dla spółki. To informacja, nie rekomendacja kupna ani sprzedaży.</p>
@@ -239,7 +244,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   <header class="gx">
     <button class="ib" id="back" type="button" aria-label="Wróć"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="nm"><b id="d-t"></b><span id="d-n"></span></div>
-    <button class="ib" id="d-star" type="button" aria-label="Obserwuj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8z"/></svg></button>
+    <button class="ib" id="d-star" type="button" aria-label="Dodaj do ulubionych"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8z"/></svg></button>
   </header>
   <div class="sbody"><div class="view gx" id="d-body"></div></div>
 </div>
@@ -253,6 +258,8 @@ let N=null,S=null,E=null,W=null,C=null,filter="all",sort="cap",efilter="all",cur
 const SORTS=[["cap","kapitalizacja"],["ch","największy spadek"],["chd","największy wzrost"],["t","alfabetycznie"]];
 let fav=new Set();try{fav=new Set(JSON.parse(localStorage.getItem("fav")||"[]"))}catch(e){}
 const saveFav=()=>{try{localStorage.setItem("fav",JSON.stringify([...fav]))}catch(e){}};
+function starSvg(on){const s=svg("svg",{viewBox:"0 0 24 24",fill:on?"currentColor":"none",stroke:"currentColor","stroke-width":2,"stroke-linejoin":"round","aria-hidden":"true"});s.append(svg("path",{d:"M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8z"}));return s}
+function toggleFav(t){fav.has(t)?fav.delete(t):fav.add(t);saveFav();renderQuotes();if(typeof renderEvents==="function")renderEvents();if(cur===t)updStar()}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 const chCls=x=>x>0.0005?"pos":(x<-0.0005?"neg":"zero");
 const NS="http://www.w3.org/2000/svg";
@@ -296,11 +303,14 @@ function renderQuotes(){
   if(filter==="up")r=r.filter(s=>s.hi>=0.05);
   if(sort==="ch")r.sort((a,b)=>a.ch-b.ch);else if(sort==="chd")r.sort((a,b)=>b.ch-a.ch);else if(sort==="t")r.sort((a,b)=>a.t.localeCompare(b.t));else r.sort((a,b)=>b.cap-a.cap);
   $("#cnt").textContent=r.length+" spółek";
-  if(!r.length){box.append(el("div","empty",filter==="fav"?"Nie obserwujesz jeszcze żadnej spółki. Otwórz spółkę i stuknij gwiazdkę.":"Brak spółek dla tego filtra."));return}
+  if(!r.length){box.append(el("div","empty",filter==="fav"?"Nie masz jeszcze ulubionych spółek. Stuknij gwiazdkę obok spółki na liście „Wszystkie” albo na ekranie spółki.":"Brak spółek dla tego filtra."));return}
   const frag=document.createDocumentFragment();
   for(const s of r.slice(0,400)){
-    const row=el("button","row");row.type="button";row.onclick=()=>openDetail(s.t);
-    const nm=el("div","nm");const b=el("b",null,s.t);if(fav.has(s.t))b.append(el("small",null,"★"));nm.append(b,el("span",null,s.n));
+    const row=el("div","row fr");row.setAttribute("role","button");row.tabIndex=0;row.onclick=()=>openDetail(s.t);
+    row.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openDetail(s.t)}};
+    const on=fav.has(s.t),st=el("button","fs"+(on?" on":""));st.type="button";st.setAttribute("aria-pressed",on);st.setAttribute("aria-label",(on?"Usuń z ulubionych ":"Dodaj do ulubionych ")+s.t);
+    st.append(starSvg(on));st.onclick=e=>{e.stopPropagation();toggleFav(s.t)};
+    const nm=el("div","nm");nm.append(el("b",null,s.t),el("span",null,s.n));row.append(st);
     const px=el("div","px");px.append(el("div","p",fmt(s.px)),el("span","pill "+chCls(s.ch),pct(s.ch)));
     row.append(nm,sparkline(s.t,s.ch),px);frag.append(row);
   }
@@ -379,12 +389,26 @@ function bars10(ses){
   return bars}
 
 /* ekran spółki */
-function seriesFor(t,rg){const c=C&&C.w[t];if(!c)return null;
-  if(rg==="1D"){if(!c.d||c.d.length<2)return null;return{v:c.d.map(x=>x[1]),lab:c.d.map(x=>x[0]),base:c.pc}}
-  const n={"1M":22,"3M":64,"6M":127,"1R":9999}[rg];if(!c.y||c.y.length<2)return null;const v=c.y.slice(-n);
-  const L=v.length;return{v,lab:v.map((_,i)=>i===L-1?"ostatnia sesja":(L-1-i)+" sesji temu"),base:v[0]}}
+/* dłuższe zakresy (1T, 5L, daty sesji) – osobny plik, ładowany przy pierwszym otwarciu spółki */
+let C2=null,C2p=null,C2fail=false;
+function loadC2(){if(!C2p)C2p=fetch("data/wykresy2.json?t="+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{C2=j;if(!j){C2p=null;C2fail=true}return j});return C2p}
+const RANGES=[["1D","Dziś"],["1T","1T"],["1M","1M"],["3M","3M"],["6M","6M"],["1R","1R"],["5L","5L"]];
+const RNAME={"1D":"dziś","1T":"1 tydzień","1M":"1 miesiąc","3M":"3 miesiące","6M":"6 miesięcy","1R":"1 rok","5L":"5 lat"};
+const dd=ms=>{const d=new Date(ms);return String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear()};
+const ddh=ms=>{const d=new Date(ms);return ["nd","pn","wt","śr","cz","pt","sb"][d.getDay()]+" "+String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+function seriesFor(t,rg){const c=C&&C.w[t];const c2=C2&&C2.w&&C2.w[t];
+  if(rg==="1D"){if(!c||!c.d||c.d.length<2)return null;return{v:c.d.map(x=>x[1]),lab:c.d.map(x=>x[0]),base:c.pc,a:c.d[0][0],b:c.d[c.d.length-1][0]}}
+  if(rg==="1T"||rg==="5L"){if(!C2)return C2fail?null:{wait:1};const x=c2&&c2[rg==="1T"?"t":"l"];if(!x||x.v.length<2)return null;
+    const ms=x.o.map(o=>(x.s+o*(rg==="1T"?60:86400))*1000),f=rg==="1T"?ddh:dd;
+    return{v:x.v,lab:ms.map(f),base:x.v[0],a:dd(ms[0]),b:dd(ms[ms.length-1])}}
+  if(!c)return null;const n={"1M":22,"3M":64,"6M":127,"1R":9999}[rg];if(!c.y||c.y.length<2)return null;const v=c.y.slice(-n);
+  const L=v.length;
+  if(c2&&c2.yo&&c2.yo.length===c.y.length&&c.yd){const t0=Date.parse(c.yd[0]+"T12:00:00"),ms=c2.yo.slice(-n).map(o=>t0+o*86400000);
+    return{v,lab:ms.map(dd),base:v[0],a:dd(ms[0]),b:dd(ms[L-1])}}
+  return{v,lab:v.map((_,i)=>i===L-1?"ostatnia sesja":(L-1-i)+" sesji temu"),base:v[0],a:L+" sesji",b:c.yd?c.yd[1]:""}}
 function drawChart(box,t){
   box.textContent="";const d=seriesFor(t,range);
+  if(d&&d.wait){box.append(el("div","empty","Ładowanie wykresu…"));loadC2().then(()=>{if(cur===t)drawChart(box,t)});return}
   if(!d){box.append(el("div","empty","Brak danych wykresu dla tego zakresu."));return}
   const Wd=360,H=210,P=6;const v=d.v,all=v.concat([d.base]);let mn=Math.min(...all),mx=Math.max(...all);const pad=(mx-mn||mx*.01)*.08;mn-=pad;mx+=pad;
   const X=i=>P+i/(v.length-1)*(Wd-2*P),Y=x=>H-18-(x-mn)/(mx-mn)*(H-30);
@@ -398,7 +422,7 @@ function drawChart(box,t){
   s.append(svg("polygon",{points:`${X(0)},${H-18} ${pts.join(" ")} ${X(v.length-1)},${H-18}`,fill:`url(#${gid})`}));
   s.append(svg("polyline",{points:pts.join(" "),fill:"none",stroke:col,"stroke-width":2,"stroke-linejoin":"round","vector-effect":"non-scaling-stroke"}));
   const lb=(x,txt,anchor)=>{const e=svg("text",{x,y:H-3,"font-size":11,fill:"var(--muted)","text-anchor":anchor});e.textContent=txt;s.append(e)};
-  if(range==="1D"){lb(P,d.lab[0],"start");lb(Wd-P,d.lab[d.lab.length-1],"end")}else{const c=C.w[t];lb(Wd-P,c.yd?c.yd[1]:"","end");lb(P,v.length+" sesji","start")}
+  lb(P,d.a,"start");lb(Wd-P,d.b,"end");
   const cx=svg("line",{y1:0,y2:H-18,stroke:"var(--fg)","stroke-width":1,opacity:0,"vector-effect":"non-scaling-stroke"}),dot=svg("circle",{r:4,fill:col,opacity:0});s.append(cx,dot);
   const hint=el("div","hint");hint.hidden=true;
   const mv=e=>{const r=s.getBoundingClientRect();const i=Math.max(0,Math.min(v.length-1,Math.round((e.clientX-r.left)/r.width*(v.length-1))));
@@ -415,10 +439,10 @@ function openDetail(t){
     const pc=s.px/(1+s.ch);
     const q=el("div","quote");q.append(el("div","big",fmt(s.px)+" zł"),el("div","chg "+chCls(s.ch),(s.px-pc>=0?"+":"−")+fmt(Math.abs(s.px-pc))+" zł ("+pct(s.ch)+") dziś"),el("div","tm","Ostatnia transakcja "+s.tm+" · opóźnienie ok. 15 min"));
     body.append(q);
-    const seg=el("div","seg");for(const r of ["1D","1M","3M","6M","1R"]){const b=el("button",null,r==="1D"?"Dziś":r);b.type="button";b.setAttribute("aria-pressed",r===range);b.onclick=()=>{range=r;seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawChart(ch,t);rch()};seg.append(b)}
+    const seg=el("div","seg");for(const [r,nm] of RANGES){const b=el("button",null,nm);b.setAttribute("aria-label",RNAME[r]);b.type="button";b.setAttribute("aria-pressed",r===range);b.onclick=()=>{range=r;seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawChart(ch,t);rch()};seg.append(b)}
     const ch=el("div","chart");body.append(ch,seg);drawChart(ch,t);
     const rchEl=el("div","note");body.append(rchEl);
-    const rch=()=>{const d=seriesFor(t,range);rchEl.textContent=range==="1D"?"Wykres co 15 minut, linia przerywana to kurs odniesienia z wczoraj.":d?("Zmiana w zakresie "+range+": "+pct(d.v[d.v.length-1]/d.base-1)):""};rch();
+    const rch=()=>{const d=seriesFor(t,range);rchEl.textContent=range==="1D"?"Wykres co 15 minut, linia przerywana to kurs odniesienia z wczoraj.":d&&!d.wait?("Zmiana w zakresie "+RNAME[range]+": "+pct(d.v[d.v.length-1]/d.base-1)+(range==="1T"?" · wykres co 30 minut":range==="5L"?" · kursy tygodniowe":"")):""};rch();if(!C2){C2fail=false;loadC2().then(()=>{if(cur===t){drawChart(ch,t);rch()}})}
     const st=el("div","stats");
     st.append(stat("Odniesienie (wczoraj)",fmt(pc)+" zł"),stat("Wolumen",s.vol.toLocaleString("pl-PL")+" szt."),
       stat("Min dnia",fmt(pc*(1+s.lo))+" zł ("+pct(s.lo,1)+")",chCls(s.lo)),stat("Max dnia",fmt(pc*(1+s.hi))+" zł ("+pct(s.hi,1)+")",chCls(s.hi)),
@@ -450,8 +474,8 @@ function openDetail(t){
   if(location.hash!=="#"+t)history.pushState({t},"","#"+t);
 }
 function closeDetail(){$("#sheet").classList.remove("open");$("#sheet").setAttribute("aria-hidden","true");cur=null}
-function updStar(){const b=$("#d-star"),on=fav.has(cur);b.classList.toggle("btn",false);b.style.color=on?"var(--star)":"";b.querySelector("path").setAttribute("fill",on?"currentColor":"none");b.setAttribute("aria-label",on?"Przestań obserwować":"Obserwuj")}
-$("#d-star").onclick=()=>{if(!cur)return;fav.has(cur)?fav.delete(cur):fav.add(cur);saveFav();updStar();renderQuotes()};
+function updStar(){const b=$("#d-star"),on=fav.has(cur);b.classList.toggle("btn",false);b.style.color=on?"var(--star)":"";b.querySelector("path").setAttribute("fill",on?"currentColor":"none");b.setAttribute("aria-label",on?"Usuń z ulubionych":"Dodaj do ulubionych")}
+$("#d-star").onclick=()=>{if(cur)toggleFav(cur)};
 $("#back").onclick=()=>history.back();
 window.addEventListener("popstate",()=>{const t=location.hash.slice(1);if(t&&bySym(t))openDetail(t);else closeDetail()});
 
@@ -527,10 +551,11 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
   try{localStorage.setItem("tab",b.dataset.v)}catch(e){}
 });
 try{const t=localStorage.getItem("tab");if(t)document.querySelector('nav button[data-v="'+t+'"]')?.click()}catch(e){}
-$("#filters").onclick=e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;$("#filters").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderQuotes()};
+$("#filters").onclick=e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;try{localStorage.setItem("qf",filter)}catch(x){};$("#filters").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderQuotes()};
 $("#sortb").onclick=()=>{const i=(SORTS.findIndex(x=>x[0]===sort)+1)%SORTS.length;sort=SORTS[i][0];$("#sortb").textContent="Sortuj: "+SORTS[i][1];renderQuotes()};
 $("#efilters").onclick=e=>{const b=e.target.closest("button");if(!b)return;efilter=b.dataset.e;$("#efilters").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderEvents()};
 $("#q").oninput=renderQuotes;
+try{const f=localStorage.getItem("qf");if(f)document.querySelector('#filters button[data-f="'+f+'"]')?.click()}catch(e){}
 $("#refresh").onclick=load;
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 load();
