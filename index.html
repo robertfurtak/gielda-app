@@ -165,6 +165,20 @@ th:first-child,td:first-child{text-align:left} th{color:var(--muted);font-weight
 .tools{display:flex;gap:8px}
 .tools .btn{font-weight:500;font-size:.85rem;padding:10px}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.about{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:.9rem}
+.about .k{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between;gap:8px}
+.about p{margin:6px 0 0;line-height:1.45}
+.about p.cl{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.about button{background:none;border:0;color:var(--accent);padding:6px 0 0;font-size:.82rem;cursor:pointer}
+.about a{color:var(--accent);text-decoration:none;font-size:.8rem}
+.dv .big{font-size:1.25rem;font-weight:700;margin:2px 0 4px}
+.dv .row2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dvt td.no{color:var(--muted)}
+.dvt table{font-size:.78rem}
+.dvt th,.dvt td{padding:9px 5px}
+.dvt th:first-child,.dvt td:first-child{padding-left:10px}
+.dvt th:last-child,.dvt td:last-child{padding-right:10px}
+.dvt .more{display:block;width:100%;background:none;border:0;border-top:1px solid var(--line);color:var(--accent);padding:10px;font-size:.82rem;cursor:pointer}
 </style>
 </head>
 <body>
@@ -469,13 +483,80 @@ function drawChart(box,t){
   s.addEventListener("pointermove",mv);s.addEventListener("pointerdown",mv);s.addEventListener("pointerleave",out);
   box.append(hint,s)}
 function stat(k,v,cls){const d=el("div");d.append(el("span",null,k),el("b",cls||null,v));return d}
+/* opis spółki i dywidendy (BiznesRadar), osobny plik na spółkę */
+const PROF={};
+function loadProf(t){if(!PROF[t])PROF[t]=fetch("data/profil/"+t+".json").then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{if(!j)delete PROF[t];return j});return PROF[t]}
+const dpl=d=>{if(!d)return"–";const [y,m,dd]=d.split("-");return dd+"."+m+"."+y};
+const dsh=d=>{if(!d)return"–";const [y,m,dd]=d.split("-");return dd+"."+m+"."+y.slice(2)};
+const zlk=x=>x.toLocaleString("pl-PL",{minimumFractionDigits:2,maximumFractionDigits:2})+" zł";
+const stp=x=>x==null?"–":(x*100).toFixed(1).replace(".",",")+"%";
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function aboutBlock(box,pr,t){box.textContent="";
+  if(!pr||!pr.op){box.hidden=true;return}box.hidden=false;box.className="about";
+  const k=el("div","k");k.append(el("span",null,"Czym zajmuje się spółka"),el("span",null,pr.br||""));
+  const p=el("p","cl",pr.op);box.append(k,p);
+  requestAnimationFrame(()=>{if(p.scrollHeight>p.clientHeight+2){const b=el("button",null,"Więcej");b.type="button";b.onclick=()=>{const c=p.classList.toggle("cl");b.textContent=c?"Więcej":"Mniej"};box.append(b)}else p.classList.remove("cl")})}
+function divBlock(box,pr,t,s){box.textContent="";
+  const lh=el("div","lh");lh.append(el("span",null,"Dywidenda"));box.append(lh);
+  if(!pr){box.append(el("div","banner mut","Brak danych o dywidendach dla tej spółki."));return}
+  const td=today(),rows=pr.d||[],px=s&&s.px;
+  const raty=[];for(const r of rows)for(const x of (r.raty||[]))raty.push({...x,r:r.r});
+  const plan=raty.filter(x=>x.s!=="wypłacona"&&((x.p&&x.p>=td)||(x.w&&x.w>=td)||(!x.p&&!x.w&&x.wza&&x.wza>=td.slice(0,4)))).sort((a,b)=>(a.p||a.w||"").localeCompare(b.p||b.w||""));
+  const paid=raty.filter(x=>x.s==="wypłacona"||(x.w&&x.w<td)).sort((a,b)=>(b.w||b.p||"").localeCompare(a.w||a.p||""));
+  const b=el("div","banner dv");
+  if(plan.length){for(const x of plan){
+      const po=x.p&&x.p<td;
+      b.append(el("div","k mut",(po?"Do wypłaty":"Zapowiedziana")+(x.zal?" zaliczka":"")+" · za rok "+x.r+(x.s?" · "+x.s:"")));
+      b.append(el("div","big",zlk(x.k)+" na akcję"));
+      const tg=el("div","row2");
+      if(po){if(x.st!=null)tg.append(el("span","tag","stopa "+stp(x.st)));tg.append(el("span","tag","ostatni dzień z prawem minął: "+dpl(x.p)))}
+      else{if(px)tg.append(el("span","tag","stopa "+stp(x.k/px)+" przy obecnym kursie"));
+      tg.append(el("span","tag acc","ostatni dzień z prawem: "+(x.p?dpl(x.p):"jeszcze nie podano")))}
+      tg.append(el("span","tag","wypłata: "+(x.w?dpl(x.w):"jeszcze nie podano")));
+      if(x.wza)tg.append(el("span","tag",(x.zal?"uchwała: ":"WZA: ")+dpl(x.wza)));
+      b.append(tg)}
+    if(plan.some(x=>!(x.p&&x.p<td))){b.append(el("p","note",'Żeby dostać dywidendę, trzeba mieć akcje na koniec „ostatniego dnia z prawem” (kupno najpóźniej tego dnia).'));
+    b.lastChild.style.padding="8px 0 0"}else{b.append(el("p","note","Dywidendę dostaną ci, którzy mieli akcje na koniec ostatniego dnia z prawem."));b.lastChild.style.padding="8px 0 0"}
+  }else if(paid.length){
+    b.append(el("div","t","Nic nowego nie ogłoszono"));
+    b.append(el("div",null,"Spółka nie ma teraz zapowiedzianej dywidendy (stan na "+dpl(pr.ak)+")."));
+  }else{
+    b.append(el("div","t","Spółka nie wypłacała dywidendy"));
+    b.append(el("div",null,rows.length?"W latach "+rows[rows.length-1].r+"–"+rows[0].r+" nie było wypłat i nic nie zapowiedziano (stan na "+dpl(pr.ak)+").":"W danych nie ma żadnej wypłaty ani zapowiedzi (stan na "+dpl(pr.ak)+")."));
+  }
+  if(paid.length){const x=paid[0];const tg=el("div","note");tg.style.padding="8px 0 0";
+    tg.append("Ostatnia wypłata: "+zlk(x.k)+(x.zal?" (zaliczka)":"")+" za "+x.r+(x.w?", wypłacona "+dpl(x.w):"")+(x.st!=null?", stopa "+stp(x.st):"")+".");
+    const y=+td.slice(0,4),lata=rows.filter(r=>+r.r<y).slice(0,5);
+    if(lata.length>1){const n=lata.filter(r=>r.k).length;tg.append(" Dywidenda za "+n+" z "+lata.length+" ostatnich lat ("+lata[lata.length-1].r+"–"+lata[0].r+").")}
+    b.append(tg)}
+  box.append(b);
+  if(rows.length){const wrap=el("div","tbl dvt");const tb=el("table");
+    const th=el("tr");for(const h of ["Za rok","Na akcję","Stopa*","Z prawem do","Wypłata"])th.append(el("th",null,h));
+    const thead=el("thead");thead.append(th);const tbody=el("tbody");tb.append(thead,tbody);
+    const N0=6;let all=false;
+    const draw=()=>{tbody.textContent="";for(const r of (all?rows:rows.slice(0,N0))){
+      const rr=r.raty&&r.raty.length?r.raty:[null];
+      rr.forEach((x,i)=>{const tr=el("tr");
+        tr.append(el("td",null,i?"":r.r));
+        if(!x||!x.k){const c=el("td","no","brak dywidendy");c.colSpan=4;c.style.textAlign="left";tr.append(c)}
+        else{const fut=!(x.s==="wypłacona"||(x.w&&x.w<td));
+          tr.append(el("td",null,zlk(x.k)+(x.zal?" zal.":"")),el("td",fut&&x.st==null?"mut":null,x.st!=null?stp(x.st):(px?stp(x.k/px)+"**":"–")),el("td",null,dsh(x.p)),el("td",null,x.w?dsh(x.w):(fut?"b.d.":"–")))}
+        tbody.append(tr)})}};
+    draw();wrap.append(tb);
+    if(rows.length>N0){const m=el("button","more","Pokaż wszystkie lata ("+rows.length+")");m.type="button";m.onclick=()=>{all=!all;draw();m.textContent=all?"Pokaż mniej":"Pokaż wszystkie lata ("+rows.length+")"};wrap.append(m)}
+    box.append(wrap)}
+  const n=el("p","note");n.append("* Stopa: dywidenda podzielona przez kurs z ostatniego dnia z prawem do dywidendy; ** przy obecnym kursie. Kwoty brutto na akcję. Źródło: ");
+  const a=el("a",null,"BiznesRadar");a.href=pr.url||("https://www.biznesradar.pl/dywidenda/"+t);a.target="_blank";a.rel="noopener";a.style.color="var(--accent)";n.append(a," (sprawdzono "+dpl(pr.ak)+"), kursy z Yahoo Finance. To informacja, nie rekomendacja.");
+  box.append(n)}
 function openDetail(t){
   cur=t;const s=bySym(t),c=C&&C.w[t];const body=$("#d-body");body.textContent="";
+  const abBox=el("div");abBox.hidden=true;const dvBox=el("div");dvBox.append(el("div","lh",null));dvBox.firstChild.append(el("span",null,"Dywidenda"));dvBox.append(el("div","empty","Ładowanie…"));
   $("#d-t").textContent=t;$("#d-n").textContent=s?s.n:"";updStar();
   if(!s){body.append(el("div","empty","Brak notowań tej spółki."));}else{
     const pc=s.px/(1+s.ch);
     const q=el("div","quote");q.append(el("div","big",fmt(s.px)+" zł"),el("div","chg "+chCls(s.ch),(s.px-pc>=0?"+":"−")+fmt(Math.abs(s.px-pc))+" zł ("+pct(s.ch)+") dziś"),el("div","tm","Ostatnia transakcja "+s.tm+" · opóźnienie ok. 15 min"));
     body.append(q);
+    body.append(abBox);
     const seg=el("div","seg");for(const [r,nm] of RANGES){const b=el("button",null,nm);b.setAttribute("aria-label",RNAME[r]);b.type="button";b.setAttribute("aria-pressed",r===range);b.onclick=()=>{range=r;seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawChart(ch,t);rch()};seg.append(b)}
     const ch=el("div","chart");body.append(ch,seg);drawChart(ch,t);
     const rchEl=el("div","note");body.append(rchEl);
@@ -502,7 +583,9 @@ function openDetail(t){
     const wk=W&&W.spolki&&W.spolki.find(x=>x.t===t);
     if(wk&&!(c&&c.y))body.append(bars10(wk.sesje));
   }
-  body.append(myBlock(t,s));
+  if(!s)body.append(abBox);
+  body.append(dvBox,myBlock(t,s));
+  loadProf(t).then(pr=>{if(cur!==t)return;aboutBlock(abBox,pr,t);divBlock(dvBox,pr,t,s)});
   const ev=E&&E.wydarzenia?E.wydarzenia.filter(w=>w.ticker===t):[];
   const lh=el("div","lh");lh.append(el("span",null,"Raporty spółki (ostatnie dni)"));body.append(lh);
   const l=el("div","list");if(ev.length)ev.forEach(w=>l.append(evRow(w,false)));else l.append(el("div","empty","Brak nowych raportów."));body.append(l);
