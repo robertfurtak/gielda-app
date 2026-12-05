@@ -190,6 +190,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .dvt th:first-child,.dvt td:first-child{padding-left:10px}
 .dvt th:last-child,.dvt td:last-child{padding-right:10px}
 .dvt .more{display:block;width:100%;background:none;border:0;border-top:1px solid var(--line);color:var(--accent);padding:10px;font-size:.82rem;cursor:pointer}
+.why{grid-column:1/-1;margin-top:8px;padding:9px 11px;border-radius:10px;background:var(--panel2);font-size:.84rem;line-height:1.4;cursor:default}
+.why .k{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:3px}
+.why.ok .k{color:var(--down)} .why p{margin:0}
+.why .src{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px}
+.why a{color:var(--accent);font-size:.78rem;text-decoration:none}
+.whyh{display:flex;flex-direction:column;gap:8px}
+.whyh .d{font-size:.74rem;color:var(--muted);margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -293,7 +300,7 @@ const $=s=>document.querySelector(s);
 const pct=(x,d=2)=>x==null||isNaN(x)?"–":(x>0?"+":x<0?"−":"")+Math.abs(x*100).toFixed(d).replace(".",",")+"%";
 const fmt=x=>x==null?"–":x.toLocaleString("pl-PL",{minimumFractionDigits:x<10?2:2,maximumFractionDigits:x<10?3:2});
 const big=m=>m>=1000?(m/1000).toLocaleString("pl-PL",{maximumFractionDigits:1})+" mld zł":Math.round(m).toLocaleString("pl-PL")+" mln zł";
-let N=null,S=null,E=null,W=null,C=null,filter="all",sort="cap",efilter="all",cur=null,range="1D";
+let N=null,S=null,E=null,W=null,C=null,R=null,filter="all",sort="cap",efilter="all",cur=null,range="1D";
 const SORTS=[["cap","kapitalizacja"],["ch","największy spadek"],["chd","największy wzrost"],["t","alfabetycznie"]];
 let fav=new Set();try{fav=new Set(JSON.parse(localStorage.getItem("fav")||"[]"))}catch(e){}
 const saveFav=()=>{try{localStorage.setItem("fav",JSON.stringify([...fav]))}catch(e){}};
@@ -402,6 +409,12 @@ function renderQuotes(){
 function prev10(t){const c=C&&C.w[t];if(!c||!c.y||c.y.length<12)return null;
   const today=N?N.czas.slice(0,10):"";const y=(c.yd&&c.yd[1]===today)?c.y.slice(-12,-1):c.y.slice(-11);
   const out=[];for(let i=1;i<y.length;i++)out.push({r:y[i]/y[i-1]-1});return out}
+const WHYK={"potwierdzona":"Przyczyna","możliwa":"Możliwa przyczyna (niepotwierdzona)","brak":"Przyczyny nie znaleziono"};
+function whyBlock(p,stop){const b=el("div","why"+(p.pewnosc==="potwierdzona"?" ok":""));if(stop)b.onclick=e=>{if(e.target.tagName!=="A")e.stopPropagation()};
+  b.append(el("span","k",WHYK[p.pewnosc]||"Komentarz"),el("p",null,String(p.komentarz||"").replace(/^(Przyczyna|Możliwa przyczyna \(niepotwierdzona\)|Nie znaleziono przyczyny): /,"").replace(/^./,c=>c.toUpperCase())));
+  const ls=(p.czynniki||[]).filter(f=>f.link).slice(0,4);
+  if(ls.length){const sr=el("div","src");for(const f of ls){const a=el("a",null,({"raport":"Raport ESPI","wiadomość":"Wiadomość","sieć":"Źródło w sieci"}[f.typ]||"Źródło")+" ›");a.href=f.link;a.target="_blank";a.rel="noopener";a.onclick=e=>e.stopPropagation();sr.append(a)}b.append(sr)}
+  return b}
 function renderDrops(){
   const b=$("#panic"),box=$("#drops");box.textContent="";
   if(!S){b.textContent="Brak danych skanu.";return}
@@ -409,6 +422,8 @@ function renderDrops(){
   b.textContent="";b.className="banner"+(L?" panic":"");
   b.append(el("div","t",L?"Panika na rynku: "+p.poziom:"Brak paniki na rynku"));
   b.append(el("div",null,(L?"Mediana zmiany spółek "+pct(S.rynek_mediana)+". Historycznie w takie dni kupno przy −5% i trzymanie miesiąc dawało średnio +"+String(p.avg21).replace(".",",")+"% po prowizjach, zysk w "+p.win21+"% przypadków. Ostatecznie rozstrzyga zamknięcie sesji.":"Mediana zmiany spółek "+pct(S.rynek_mediana)+". Spadki pojedynczych spółek historycznie rzadko odbijały w ciągu miesiąca.")));
+  if(S.rynek_siec&&S.rynek_siec.length){const w=el("div","why");w.append(el("span","k","Na rynkach"));
+    for(const x of S.rynek_siec){const p=el("p",null,x.tekst+(x.zrodlo?" ("+x.zrodlo+")":"")+" ");if(x.link){const a=el("a",null,"Źródło ›");a.href=x.link;a.target="_blank";a.rel="noopener";p.append(a)}w.append(p)}b.append(w)}
   const lv=el("div","lvl");for(let i=1;i<=3;i++)lv.append(el("i",i<=L?"on":""));
   const lx=el("div","lvlx");["łagodna","wyraźna","silna"].forEach(x=>lx.append(el("span",null,x)));b.append(lv,lx);
   $("#dcnt").textContent=S.sygnaly.length?S.sygnaly.length+" spółek":"";
@@ -425,6 +440,7 @@ function renderDrops(){
     const ses=prev10(s.ticker);if(ses){const plus=ses.filter(x=>x.r>0).length,tot=ses.reduce((a,x)=>a*(1+x.r),1)-1;
       const lab=el("div","wsum");lab.append(el("span","tag","10 sesji przed dziś:"),el("span","tag good",plus+" na plusie"),el("span","tag bad",(ses.length-plus)+" na minusie"),el("span","tag "+(tot>=0?"good":"bad"),"razem "+pct(tot,1)));
       r.append(bars10(ses),lab)}
+    if(s.przyczyna)r.append(whyBlock(s.przyczyna,true));
     box.append(r);
   }
 }
@@ -610,7 +626,10 @@ function openDetail(t){
         w.append(h,bars10(ses));body.append(w)}
     }else body.append(st);
     const sg=S&&S.sygnaly.find(x=>x.ticker===t);
-    if(sg){const b=el("div","banner panic");b.append(el("div","t","Sygnał spadku ≥ 5% dziś"),el("div",null,"Minimum sesji "+pct(sg.min,1)+", teraz "+pct(sg.zmiana,1)+". Panika na rynku: "+(S.panika?S.panika.poziom:"–")+". To informacja, nie rekomendacja."));body.append(b)}
+    if(sg){const b=el("div","banner panic");b.append(el("div","t","Sygnał spadku ≥ 5% dziś"),el("div",null,"Minimum sesji "+pct(sg.min,1)+", teraz "+pct(sg.zmiana,1)+". Panika na rynku: "+(S.panika?S.panika.poziom:"–")+". To informacja, nie rekomendacja."));if(sg.przyczyna)b.append(whyBlock(sg.przyczyna));body.append(b)}
+    const hist=R?Object.keys(R).sort().reverse().filter(d=>R[d][t]&&!(sg&&S&&d===S.data)).map(d=>[d,R[d][t]]):[];
+    if(hist.length){const lh2=el("div","lh");lh2.append(el("span",null,"Wcześniejsze spadki ≥ 5% i przyczyny"));body.append(lh2);
+      const hb=el("div","whyh");for(const [d,p] of hist){const w=el("div");w.append(el("div","d",d.slice(8,10)+"."+d.slice(5,7)+"."+d.slice(0,4)+" · minimum "+pct(p.min,1)+", zamknięcie "+pct(p.zmiana,1)),whyBlock(p));hb.append(w)}body.append(hb)}
     const wk=W&&W.spolki&&W.spolki.find(x=>x.t===t);
     if(wk&&!(c&&c.y))body.append(bars10(wk.sesje));
   }
@@ -703,6 +722,7 @@ async function load(){
   $("#stamp").textContent=N?N.czas.slice(11)+" · "+N.czas.slice(8,10)+"."+N.czas.slice(5,7):"offline";
   const now=new Date(),h=now.getHours(),dw=now.getDay();$("#live").classList.toggle("on",!!N&&dw>0&&dw<6&&h>=9&&h<17);
   renderStrip();renderQuotes();renderDrops();renderEvents();renderWeak();renderMoje();
+  get("przyczyny.json").then(j=>{R=j;if(cur&&$("#sheet").classList.contains("open"))openDetail(cur)});
   C=await get("wykresy.json");renderQuotes();
   renderDrops();const t=decodeURIComponent(location.hash.slice(1));if(TITLES[t]){document.querySelector('nav button[data-v="'+t+'"]')?.click();history.replaceState(null,"",location.pathname)}else if(t&&bySym(t))openDetail(t);else if(cur)openDetail(cur);
 }
